@@ -48,6 +48,20 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tajawal,sys
 .slot.sel{background:var(--ac);border-color:var(--ac);color:var(--acx);font-weight:700}
 .slot:disabled{opacity:.4;text-decoration:line-through;cursor:default}
 .gbtn{font:inherit;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:13px;cursor:pointer;transition:all .15s}.gbtn:hover{border-color:var(--ac)}.gbtn.sel{background:var(--ac);border-color:var(--ac);color:var(--acx);font-weight:700}.gbtn.err{border-color:var(--bad)}
+.sbtn{font:inherit;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:12px 6px;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.9rem}
+.sbtn .ic{font-size:1.35rem;transition:transform .25s}
+.sbtn:hover{border-color:var(--ac);transform:translateY(-2px)}.sbtn:hover .ic{transform:scale(1.2) rotate(-6deg)}
+.sbtn.sel{background:var(--ac);border-color:var(--ac);color:var(--acx);font-weight:700;animation:pop .3s}
+.sbtn.err{border-color:var(--bad)}
+.sbtn:active,.gbtn:active,.slot:active,.day:active{transform:scale(.94)}
+@keyframes slideN{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes slideP{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes flash{0%{background:var(--ac);color:var(--acx);transform:scale(1.03)}100%{transform:none}}
+@keyframes slotIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.sN{animation:slideN .32s ease}.sP{animation:slideP .32s ease}.flash{animation:flash .6s ease}
+.tl li.in{opacity:0;animation:slotIn .35s ease forwards;animation-delay:calc(var(--i)*45ms)}
+.ic-h{display:inline-block;margin:0 2px;transition:transform .3s}.card:hover .ic-h{transform:rotate(-10deg) scale(1.2)}
+@media (prefers-reduced-motion:reduce){.sN,.sP,.flash,.tl li.in,.sbtn.sel{animation:none;opacity:1}}
 .badge{font-size:.72rem;padding:2px 10px;border-radius:99px;font-weight:600}
 .b-p{background:rgba(217,119,6,.15);color:#d97706}.b-a{background:rgba(18,128,92,.15);color:var(--ok)}
 .mini{font:inherit;font-size:.82rem;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:9px;padding:4px 12px;cursor:pointer;text-decoration:none;display:inline-block}
@@ -70,7 +84,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tajawal,sys
 
 <main class="max-w-5xl mx-auto px-4 -mt-12 pb-16 grid gap-5 lg:grid-cols-2 items-start">
   <section class="card p-5 fi d1" id="cardA">
-    <h2 class="font-bold mb-3 flex items-center gap-2"><span class="inline-flex w-7 h-7 rounded-full items-center justify-center text-sm" style="background:var(--ac);color:var(--acx)">1</span>اختر الموعد</h2>
+    <h2 class="font-bold mb-3 flex items-center gap-2"><span class="inline-flex w-7 h-7 rounded-full items-center justify-center text-sm" style="background:var(--ac);color:var(--acx)">1</span><span class="ic-h">📅</span>اختر الموعد</h2>
     <div class="nav flex items-center justify-between mb-3">
       <button id="next" aria-label="الشهر التالي">›</button><b id="mt"></b><button id="prev" aria-label="الشهر السابق">‹</button>
     </div>
@@ -82,18 +96,20 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tajawal,sys
   </section>
 
   <section class="card p-5 fi d2" id="cardB">
-    <h2 class="font-bold mb-4 flex items-center gap-2"><span class="inline-flex w-7 h-7 rounded-full items-center justify-center text-sm" style="background:var(--ac);color:var(--acx)">2</span>بياناتك</h2>
+    <h2 class="font-bold mb-4 flex items-center gap-2"><span class="inline-flex w-7 h-7 rounded-full items-center justify-center text-sm" style="background:var(--ac);color:var(--acx)">2</span><span class="ic-h">📝</span>بياناتك</h2>
     <div id="chosen" class="mb-4 rounded-xl px-4 py-3 text-sm" style="background:var(--ring);color:var(--tx)">لم تختر موعدًا بعد — اختر من التقويم.</div>
     <form id="f" class="grid gap-4" novalidate onsubmit="return false">
-      <div class="fl"><input id="name" type="text" maxlength="40" placeholder=" " autocomplete="name"><label for="name">الاسم الكامل</label></div>
-      <div class="fl"><input id="email" type="email" maxlength="80" placeholder=" " autocomplete="email" dir="ltr" style="text-align:right"><label for="email">البريد الإلكتروني</label></div>
+      <div class="fl"><input id="name" type="text" maxlength="40" placeholder=" " autocomplete="name"><label for="name">👤 الاسم الكامل</label></div>
+      <div class="fl"><input id="email" type="email" maxlength="80" placeholder=" " autocomplete="email" dir="ltr" style="text-align:right"><label for="email">✉️ البريد الإلكتروني</label></div>
       <div><div class="text-sm mb-2" style="color:var(--mut)">الجنس</div><div class="grid grid-cols-2 gap-3"><button type="button" class="gbtn" data-v="ذكر">👨 ذكر</button><button type="button" class="gbtn" data-v="أنثى">👩 أنثى</button></div></div>
+      <div class="fl"><input id="place" type="text" maxlength="120" placeholder=" " autocomplete="off"><label for="place">📍 الموقع (عنوان أو رابط الاجتماع)</label></div>
+      <div><div class="text-sm mb-2" style="color:var(--mut)">⏱️ مدة الحجز</div><div class="grid grid-cols-3 gap-3"><button type="button" class="sbtn" data-g="dur" data-v="30 دقيقة"><span class="ic">⚡</span>30 دقيقة</button><button type="button" class="sbtn" data-g="dur" data-v="45 دقيقة"><span class="ic">⏳</span>45 دقيقة</button><button type="button" class="sbtn" data-g="dur" data-v="ساعة"><span class="ic">🕐</span>ساعة</button></div></div>
       <div class="fl">
         <button type="button" class="sel-btn" id="selBtn" aria-haspopup="listbox" aria-expanded="false"><span id="selTxt"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
-        <label>سبب الحجز</label>
+        <label>🎯 سبب الحجز</label>
         <ul class="menu" id="menu" role="listbox"></ul>
       </div>
-      <div class="fl"><textarea id="note" rows="3" maxlength="300" placeholder=" "></textarea><label for="note">ملاحظات إضافية (اختياري)</label></div>
+      <div class="fl"><textarea id="note" rows="3" maxlength="300" placeholder=" "></textarea><label for="note">💬 ملاحظات إضافية (اختياري)</label></div>
       <p class="text-sm flex gap-2 items-start" style="color:var(--mut)"><span>✉️</span><span>سيصلك تأكيد الحجز على بريدك الإلكتروني فور قبول الطلب من طرفي.</span></p>
       <button class="go pulse" id="submit" type="submit">إرسال طلب الحجز</button>
       <button type="button" id="cancelEdit" class="mini" hidden>إلغاء التعديل</button>
@@ -154,11 +170,14 @@ const API_URL='https://script.google.com/macros/s/AKfycbwmXLg3tzevdePfTBz3De44LM
 const HOURS=[10,11,12,13,14,15,16,17,18];
 const REASONS=['استشارة عامة','حجز موعد فني','استفسار عن خدمات','اجتماع عمل','لقاء ودي','شرب قهوة','حديث عام','أخرى'];
 const $=id=>document.getElementById(id);
+const RICON={'استشارة عامة':'💡','حجز موعد فني':'🛠️','استفسار عن الخدمات':'❓','اجتماع عمل':'💼','لقاء ودي':'🤝','شرب قهوة':'☕','حديث عام':'💬','أخرى':'✨'};
+const lab=r=>(RICON[r]||'')+' '+r;
+function navAnim(c){const e=$('cal');e.classList.remove('sN','sP');void e.offsetWidth;e.classList.add(c)}
 const pad=n=>String(n).padStart(2,'0');
 const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const fmtD=d=>d.toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const fmtH=h=>new Intl.DateTimeFormat('ar',{hour:'numeric',minute:'2-digit'}).format(new Date(2000,0,1,h));
-let taken={},reqs={},owner=false,sel=null,selDate=null,db=null,mo=0,reason='',gender='',editing=null,myId=null,mine={};
+let animDate=false,taken={},reqs={},owner=false,sel=null,selDate=null,db=null,mo=0,reason='',gender='',loc='',dur='',editing=null,myId=null,mine={};
 const t0=new Date(),today0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
 const lastDay=new Date(today0.getFullYear()+1,today0.getMonth(),today0.getDate());
 
@@ -166,17 +185,18 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');cle
 
 /* dropdown */
 const menu=$('menu'),sb=$('selBtn');
-REASONS.forEach(r=>{const li=document.createElement('li');li.textContent=r;li.setAttribute('role','option');li.onclick=()=>{reason=r;$('selTxt').textContent=r;sb.classList.add('has');sb.classList.remove('err');closeMenu();[...menu.children].forEach(c=>c.setAttribute('aria-selected',c===li))};menu.appendChild(li)});
+REASONS.forEach(r=>{const li=document.createElement('li');li.textContent=lab(r);li.dataset.r=r;li.setAttribute('role','option');li.onclick=()=>{reason=r;$('selTxt').textContent=lab(r);sb.classList.add('has');sb.classList.remove('err');closeMenu();[...menu.children].forEach(c=>c.setAttribute('aria-selected',c===li))};menu.appendChild(li)});
 function closeMenu(){menu.classList.remove('open');sb.setAttribute('aria-expanded','false')}
 sb.onclick=e=>{e.stopPropagation();const o=!menu.classList.contains('open');menu.classList.toggle('open',o);sb.setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{if(!menu.contains(e.target))closeMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();$('modal').classList.remove('show')}});
 
 document.querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>{gender=b.dataset.v;document.querySelectorAll('.gbtn').forEach(x=>{x.classList.toggle('sel',x===b);x.classList.remove('err')})});
+document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>{const g=b.dataset.g;if(g==='loc')loc=b.dataset.v;else dur=b.dataset.v;document.querySelectorAll('.sbtn[data-g="'+g+'"]').forEach(x=>{x.classList.toggle('sel',x===b);x.classList.remove('err')})});
 $('cancelEdit').onclick=()=>endEdit();
 /* calendar */
-$('prev').onclick=()=>{if(mo>0){mo--;render()}};
-$('next').onclick=()=>{if(mo<12){mo++;render()}};
+$('prev').onclick=()=>{if(mo>0){mo--;render();navAnim('sP')}};
+$('next').onclick=()=>{if(mo<12){mo++;render();navAnim('sN')}};
 function render(){
   const now=new Date(),first=new Date(today0.getFullYear(),today0.getMonth()+mo,1);
   $('mt').textContent=first.toLocaleDateString('ar',{month:'long',year:'numeric'});
@@ -191,7 +211,7 @@ function render(){
     if(d<today0||d>lastDay)b.disabled=true;
     if(+d===+today0)b.classList.add('today');
     if(selDate&&selDate.key===key)b.classList.add('sel');
-    b.onclick=()=>{selDate={key,label:fmtD(d)};sel=null;updChosen();render()};
+    b.onclick=()=>{selDate={key,label:fmtD(d)};sel=null;updChosen();animDate=true;render();animDate=false};
     cal.appendChild(b);
   }
   const ul=$('slots');ul.textContent='';$('slotWrap').hidden=!selDate;
@@ -204,12 +224,12 @@ function render(){
       if(taken[id]&&id!==editing)b.disabled=true;
       if(sel&&sel.id===id)b.classList.add('sel');
       b.onclick=()=>{sel={id,date:selDate.key,hour:hr,label:selDate.label+' – '+fmtH(hr)};updChosen();render();if(innerWidth<1024)$('f').scrollIntoView({behavior:'smooth',block:'center'})};
-      li.appendChild(b);ul.appendChild(li);
+      if(animDate){li.className='in';li.style.setProperty('--i',ul.children.length)}li.appendChild(b);ul.appendChild(li);
     });
   }
   renderOwner();
 }
-function updChosen(){$('chosen').textContent=sel?'✅ الموعد المختار: '+sel.label:'لم تختر موعدًا بعد — اختر من التقويم.'}
+function updChosen(){const c=$('chosen');c.textContent=sel?'✅ الموعد المختار: '+sel.label:'لم تختر موعدًا بعد — اختر من التقويم.';if(sel){c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}}
 
 /* owner */
 function renderMine(){
@@ -220,7 +240,7 @@ function renderMine(){
     const r=document.createElement('div');r.className='rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between';r.style.border='1px solid var(--bd)';
     const info=document.createElement('div');
     const a=document.createElement('div');a.className='font-semibold';a.textContent=v.label||id;
-    const b=document.createElement('div');b.className='text-sm';b.style.color='var(--mut)';b.textContent=(v.reason||'')+' • '+(v.status==='accepted'?'مقبول':'قيد المراجعة');
+    const b=document.createElement('div');b.className='text-sm';b.style.color='var(--mut)';b.textContent=(v.reason||'')+(v.place?' • '+v.place:'')+(v.duration?' • '+v.duration:'')+' • '+(v.status==='accepted'?'مقبول':'قيد المراجعة');
     info.append(a,b);
     const act=document.createElement('div');act.className='flex gap-2 flex-wrap';
     const ed=document.createElement('button');ed.className='mini';ed.textContent='تعديل الموعد أو البيانات';ed.onclick=()=>startEdit(id,v);
@@ -237,15 +257,15 @@ function startEdit(id,v){
   const p=String(v.date).split('-').map(Number),dt=new Date(p[0],p[1]-1,p[2]);
   selDate={key:v.date,label:fmtD(dt)};sel={id,date:v.date,hour:v.hour,label:v.label};
   $('name').value=v.name||'';$('email').value=v.email||'';$('note').value=v.note||'';
-  gender=v.gender||'';document.querySelectorAll('.gbtn').forEach(x=>x.classList.toggle('sel',x.dataset.v===gender));
-  reason=v.reason||'';$('selTxt').textContent=reason;sb.classList.toggle('has',!!reason);
-  [...menu.children].forEach(c=>c.setAttribute('aria-selected',c.textContent===reason));
+  gender=v.gender||'';document.querySelectorAll('.gbtn').forEach(x=>x.classList.toggle('sel',x.dataset.v===gender));$('place').value=v.place||'';dur=v.duration||'';document.querySelectorAll('.sbtn').forEach(x=>x.classList.toggle('sel',x.dataset.v===dur));
+  reason=v.reason||'';$('selTxt').textContent=lab(reason);sb.classList.toggle('has',!!reason);
+  [...menu.children].forEach(c=>c.setAttribute('aria-selected',c.dataset.r===reason));
   mo=Math.min(12,Math.max(0,(dt.getFullYear()-today0.getFullYear())*12+dt.getMonth()-today0.getMonth()));
   $('submit').textContent='حفظ التعديلات';$('cancelEdit').hidden=false;
   updChosen();render();$('f').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function endEdit(){
-  editing=null;sel=null;selDate=null;$('f').reset();reason='';gender='';
+  editing=null;sel=null;selDate=null;$('f').reset();reason='';gender='';loc='';dur='';document.querySelectorAll('.sbtn').forEach(x=>x.classList.remove('sel'));
   document.querySelectorAll('.gbtn').forEach(x=>x.classList.remove('sel'));$('selTxt').textContent='';sb.classList.remove('has');
   [...menu.children].forEach(c=>c.setAttribute('aria-selected',false));
   $('submit').textContent='إرسال طلب الحجز';$('cancelEdit').hidden=true;updChosen();render();
@@ -270,7 +290,7 @@ function renderOwner(){
     const r=document.createElement('div');r.className='rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between';r.style.border='1px solid var(--bd)';
     const info=document.createElement('div');
     const l1=document.createElement('div');l1.className='font-semibold';l1.textContent=(v.name||'')+' — '+(v.label||id);
-    const l2=document.createElement('div');l2.className='text-sm';l2.style.color='var(--mut)';l2.textContent=(v.email||'')+' • '+(v.gender||'')+' • '+(v.reason||'')+(v.note?' • '+v.note:'');
+    const l2=document.createElement('div');l2.className='text-sm';l2.style.color='var(--mut)';l2.textContent=(v.email||'')+' • '+(v.gender||'')+' • '+(v.reason||'')+(v.place?' • '+v.place:'')+(v.duration?' • '+v.duration:'')+(v.note?' • '+v.note:'');
     info.append(l1,l2);
     const act=document.createElement('div');act.className='flex gap-2 items-center flex-wrap';
     const bd=document.createElement('span');bd.className='badge '+(v.status==='accepted'?'b-a':'b-p');bd.textContent=v.status==='accepted'?'مقبول':'قيد المراجعة';act.appendChild(bd);
@@ -287,18 +307,20 @@ $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('sho
 $('mdClose').onclick=()=>$('modal').classList.remove('show');
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
-  const name=$('name').value.trim(),email=$('email').value.trim();
-  ['name','email'].forEach(i=>$(i).classList.remove('err'));sb.classList.remove('err');
+  const name=$('name').value.trim(),email=$('email').value.trim(),place=$('place').value.trim();
+  ['name','email','place'].forEach(i=>$(i).classList.remove('err'));sb.classList.remove('err');
   if(!sel)return toast('اختر موعدًا من التقويم أولًا');
   if(!name){$('name').classList.add('err');$('name').focus();return toast('اكتب اسمك من فضلك')}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('email').classList.add('err');$('email').focus();return toast('اكتب بريدًا إلكترونيًا صحيحًا')}
   if(!gender){document.querySelectorAll('.gbtn').forEach(x=>x.classList.add('err'));return toast('اختر الجنس')}
+  if(!place){$('place').classList.add('err');$('place').focus();return toast('اكتب موقع اللقاء')}
+  if(!dur){document.querySelectorAll('.sbtn[data-g="dur"]').forEach(x=>x.classList.add('err'));return toast('اختر مدة الحجز')}
   if(!reason){sb.classList.add('err');return toast('اختر سبب الحجز')}
   if(!db)return toast('الحجز غير متاح حاليًا، تأكد من تسجيل الدخول');
   const btn=$('submit');btn.disabled=true;
   try{
     if(editing){
-      const data={name,email,gender,reason,note:$('note').value.trim()};
+      const data={name,email,gender,place,duration:dur,reason,note:$('note').value.trim()};
       if(sel.id===editing){await db.collection('requests').doc(editing).update(data)}
       else{
         const s2=db.collection('slots').doc(sel.id),e2=await s2.get();
@@ -314,10 +336,10 @@ $('f').addEventListener('submit',async e=>{
     const sref=db.collection('slots').doc(sel.id),ex=await sref.get();
     if(ex&&ex.data()){toast('عذرًا، هذا الموعد حُجز للتو. اختر موعدًا آخر');btn.disabled=false;return}
     await sref.set({status:'pending',date:sel.date,hour:sel.hour});
-    await db.collection('requests').doc(sel.id).set({uid:myId,name,email,gender,reason,note:$('note').value.trim(),label:sel.label,date:sel.date,hour:sel.hour,status:'pending',created:Date.now()});
+    await db.collection('requests').doc(sel.id).set({uid:myId,name,email,gender,place,duration:dur,reason,note:$('note').value.trim(),label:sel.label,date:sel.date,hour:sel.hour,status:'pending',created:Date.now()});
     $('mdTitle').textContent='تم إرسال طلبك بنجاح 🎉';$('mdMsg').textContent='موعدك: '+sel.label+'. سيصلك تأكيد الحجز عبر البريد '+email+' بمجرد قبوله.';
     $('modal').classList.add('show');
-    sel=null;updChosen();$('f').reset();reason='';gender='';document.querySelectorAll('.gbtn').forEach(x=>x.classList.remove('sel'));$('selTxt').textContent='';sb.classList.remove('has');render();
+    sel=null;updChosen();$('f').reset();reason='';gender='';loc='';dur='';document.querySelectorAll('.sbtn').forEach(x=>x.classList.remove('sel'));document.querySelectorAll('.gbtn').forEach(x=>x.classList.remove('sel'));$('selTxt').textContent='';sb.classList.remove('has');render();
   }catch(err){toast('تعذّر إرسال الطلب، حاول مرة أخرى')}
   btn.disabled=false;
 });
