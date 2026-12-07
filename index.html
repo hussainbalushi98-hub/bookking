@@ -30,8 +30,9 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tajawal,sys
 .fl .err{border-color:var(--bad)!important}
 .sel-btn{display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:58px}
 .sel-btn svg{transition:transform .2s}.sel-btn[aria-expanded=true] svg{transform:rotate(180deg)}
-.menu{position:absolute;z-index:20;right:0;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.35);opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:all .18s;max-height:280px;overflow:auto}
-.menu.open{opacity:1;transform:none;pointer-events:auto}
+.menu{display:none;position:absolute;z-index:20;right:0;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.35);opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:all .18s;max-height:280px;overflow:auto}
+.menu.open{display:block;opacity:1;transform:none;pointer-events:auto;animation:menuIn .18s ease}@keyframes menuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.menu li.dis{opacity:.4;text-decoration:line-through;cursor:default}.menu li.dis:hover{background:transparent}
 .menu li{list-style:none;padding:12px 12px;border-radius:10px;cursor:pointer;transition:background .15s}
 .menu li:hover,.menu li[aria-selected=true]{background:var(--ring)}
 .go{width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(110deg,var(--hero1),var(--hero2),var(--hero1));background-size:220% 100%;background-position:0 0;transition:background-position .5s,transform .15s;animation:ring 2.4s infinite}
@@ -91,7 +92,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tajawal,sys
     <div class="grid7" id="cal"></div>
     <div id="slotWrap" class="mt-5" hidden>
       <h3 id="sd" class="font-semibold mb-3 text-sm" style="color:var(--mut)"></h3>
-      <ul class="tl" id="slots"></ul>
+      <div class="fl"><button type="button" class="sel-btn" id="tBtn" aria-haspopup="listbox" aria-expanded="false"><span id="tTxt"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><label>🕐 توقيت الحجز</label><ul class="menu" id="tMenu" role="listbox"></ul></div>
     </div>
   </section>
 
@@ -102,7 +103,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tajawal,sys
       <div class="fl"><input id="name" type="text" maxlength="40" placeholder=" " autocomplete="name"><label for="name">👤 الاسم الكامل</label></div>
       <div class="fl"><input id="email" type="email" maxlength="80" placeholder=" " autocomplete="email" dir="ltr" style="text-align:right"><label for="email">✉️ البريد الإلكتروني</label></div>
       <div><div class="text-sm mb-2" style="color:var(--mut)">الجنس</div><div class="grid grid-cols-2 gap-3"><button type="button" class="gbtn" data-v="ذكر">👨 ذكر</button><button type="button" class="gbtn" data-v="أنثى">👩 أنثى</button></div></div>
-      <div class="fl"><input id="place" type="text" maxlength="120" placeholder=" " autocomplete="off"><label for="place">📍 الموقع (عنوان أو رابط الاجتماع)</label></div>
+      <div class="fl"><input id="place" type="text" maxlength="120" placeholder=" " autocomplete="off"><label for="place">📍 الموقع</label></div>
       <div><div class="text-sm mb-2" style="color:var(--mut)">⏱️ مدة الحجز</div><div class="grid grid-cols-3 gap-3"><button type="button" class="sbtn" data-g="dur" data-v="30 دقيقة"><span class="ic">⚡</span>30 دقيقة</button><button type="button" class="sbtn" data-g="dur" data-v="45 دقيقة"><span class="ic">⏳</span>45 دقيقة</button><button type="button" class="sbtn" data-g="dur" data-v="ساعة"><span class="ic">🕐</span>ساعة</button></div></div>
       <div class="fl">
         <button type="button" class="sel-btn" id="selBtn" aria-haspopup="listbox" aria-expanded="false"><span id="selTxt"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -167,7 +168,7 @@ const API_URL='https://script.google.com/macros/s/AKfycbwmXLg3tzevdePfTBz3De44LM
 })();
 </script>
 <script>
-const HOURS=[10,11,12,13,14,15,16,17,18];
+const HOURS=[10,11,12,13,14,15,16,17,18,19,20,21,22];
 const REASONS=['استشارة عامة','حجز موعد فني','استفسار عن خدمات','اجتماع عمل','لقاء ودي','شرب قهوة','حديث عام','أخرى'];
 const $=id=>document.getElementById(id);
 const RICON={'استشارة عامة':'💡','حجز موعد فني':'🛠️','استفسار عن الخدمات':'❓','اجتماع عمل':'💼','لقاء ودي':'🤝','شرب قهوة':'☕','حديث عام':'💬','أخرى':'✨'};
@@ -187,12 +188,15 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');cle
 const menu=$('menu'),sb=$('selBtn');
 REASONS.forEach(r=>{const li=document.createElement('li');li.textContent=lab(r);li.dataset.r=r;li.setAttribute('role','option');li.onclick=()=>{reason=r;$('selTxt').textContent=lab(r);sb.classList.add('has');sb.classList.remove('err');closeMenu();[...menu.children].forEach(c=>c.setAttribute('aria-selected',c===li))};menu.appendChild(li)});
 function closeMenu(){menu.classList.remove('open');sb.setAttribute('aria-expanded','false')}
-sb.onclick=e=>{e.stopPropagation();const o=!menu.classList.contains('open');menu.classList.toggle('open',o);sb.setAttribute('aria-expanded',o)};
+sb.onclick=e=>{e.stopPropagation();closeT();const o=!menu.classList.contains('open');menu.classList.toggle('open',o);sb.setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{if(!menu.contains(e.target))closeMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();$('modal').classList.remove('show')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeT();$('modal').classList.remove('show')}});
 
 document.querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>{gender=b.dataset.v;document.querySelectorAll('.gbtn').forEach(x=>{x.classList.toggle('sel',x===b);x.classList.remove('err')})});
 document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>{const g=b.dataset.g;if(g==='loc')loc=b.dataset.v;else dur=b.dataset.v;document.querySelectorAll('.sbtn[data-g="'+g+'"]').forEach(x=>{x.classList.toggle('sel',x===b);x.classList.remove('err')})});
+function closeT(){$('tMenu').classList.remove('open');$('tBtn').setAttribute('aria-expanded','false')}
+$('tBtn').onclick=e=>{e.stopPropagation();closeMenu();const m=$('tMenu'),o=!m.classList.contains('open');m.classList.toggle('open',o);$('tBtn').setAttribute('aria-expanded',o);if(o)m.scrollIntoView({block:'nearest',behavior:'smooth'})};
+document.addEventListener('click',e=>{if(!$('tMenu').contains(e.target))closeT()});
 $('cancelEdit').onclick=()=>endEdit();
 /* calendar */
 $('prev').onclick=()=>{if(mo>0){mo--;render();navAnim('sP')}};
@@ -214,18 +218,22 @@ function render(){
     b.onclick=()=>{selDate={key,label:fmtD(d)};sel=null;updChosen();animDate=true;render();animDate=false};
     cal.appendChild(b);
   }
-  const ul=$('slots');ul.textContent='';$('slotWrap').hidden=!selDate;
+  $('slotWrap').hidden=!selDate;
+  const tm=$('tMenu');tm.textContent='';
   if(selDate){
-    $('sd').textContent='الأوقات المتاحة — '+selDate.label;
+    $('sd').textContent='اختر توقيت الحجز — '+selDate.label;
     HOURS.forEach(hr=>{
       if(selDate.key===dkey(now)&&hr<=now.getHours())return;
-      const id=selDate.key+'_'+hr,li=document.createElement('li'),b=document.createElement('button');
-      b.type='button';b.className='slot';b.textContent=(taken[id]&&id!==editing)?'محجوز':fmtH(hr);
-      if(taken[id]&&id!==editing)b.disabled=true;
-      if(sel&&sel.id===id)b.classList.add('sel');
-      b.onclick=()=>{sel={id,date:selDate.key,hour:hr,label:selDate.label+' – '+fmtH(hr)};updChosen();render();if(innerWidth<1024)$('f').scrollIntoView({behavior:'smooth',block:'center'})};
-      if(animDate){li.className='in';li.style.setProperty('--i',ul.children.length)}li.appendChild(b);ul.appendChild(li);
+      const id=selDate.key+'_'+hr,busy=!!taken[id]&&id!==editing,li=document.createElement('li');
+      li.setAttribute('role','option');li.textContent=fmtH(hr)+(busy?' — محجوز':'');
+      if(busy)li.className='dis';
+      else{
+        if(sel&&sel.id===id)li.setAttribute('aria-selected','true');
+        li.onclick=()=>{sel={id,date:selDate.key,hour:hr,label:selDate.label+' – '+fmtH(hr)};closeT();updChosen();render();if(innerWidth<1024)$('f').scrollIntoView({behavior:'smooth',block:'center'})};
+      }
+      tm.appendChild(li);
     });
+    const ok=!!sel&&sel.date===selDate.key;$('tTxt').textContent=ok?fmtH(sel.hour):'';$('tBtn').classList.toggle('has',ok);
   }
   renderOwner();
 }
