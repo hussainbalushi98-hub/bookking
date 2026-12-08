@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tajawal,sys
 @keyframes draw{to{stroke-dashoffset:0}}
 .fi{opacity:0;animation:fadeUp .7s cubic-bezier(.2,.7,.2,1) forwards}.d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}
 @media (prefers-reduced-motion:reduce){.fi{animation:none;opacity:1}.pulse{animation:none!important}}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;box-shadow:0 10px 30px -18px rgba(11,31,77,.35)}
+.card{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:20px;box-shadow:0 10px 30px -18px rgba(11,31,77,.35)}
 .fl{position:relative}
 .fl input,.fl textarea,.fl .sel-btn{width:100%;box-sizing:border-box;font:inherit;color:var(--tx);background:var(--card);border:1.5px solid var(--bd);border-radius:14px;padding:24px 14px 8px;outline:0;transition:border-color .2s,box-shadow .2s;text-align:right}
 .fl input:hover,.fl textarea:hover,.fl .sel-btn:hover{border-color:var(--ac)}
@@ -63,6 +63,8 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tajawal,sys
 .tl li.in{opacity:0;animation:slotIn .35s ease forwards;animation-delay:calc(var(--i)*45ms)}
 .ic-h{display:inline-block;margin:0 2px;transition:transform .3s}.card:hover .ic-h{transform:rotate(-10deg) scale(1.2)}
 @media (prefers-reduced-motion:reduce){.sN,.sP,.flash,.tl li.in,.sbtn.sel{animation:none;opacity:1}}
+.card:has(.menu.open),.card:focus-within{z-index:30}
+.stp{width:28px;height:28px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;background:var(--bd);color:var(--mut);transition:all .3s}.stp.on{background:var(--ac);color:var(--acx)}
 .badge{font-size:.72rem;padding:2px 10px;border-radius:99px;font-weight:600}
 .b-p{background:rgba(217,119,6,.15);color:#d97706}.b-a{background:rgba(18,128,92,.15);color:var(--ok)}
 .mini{font:inherit;font-size:.82rem;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:9px;padding:4px 12px;cursor:pointer;text-decoration:none;display:inline-block}
@@ -83,39 +85,59 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tajawal,sys
   </div>
 </header>
 
-<main class="max-w-5xl mx-auto px-4 -mt-12 pb-16 grid gap-5 lg:grid-cols-2 items-start">
-  <section class="card p-5 fi d1" id="cardA">
-    <h2 class="font-bold mb-3 flex items-center gap-2"><span class="inline-flex w-7 h-7 rounded-full items-center justify-center text-sm" style="background:var(--ac);color:var(--acx)">1</span><span class="ic-h">📅</span>اختر الموعد</h2>
-    <div class="nav flex items-center justify-between mb-3">
-      <button id="next" aria-label="الشهر التالي">›</button><b id="mt"></b><button id="prev" aria-label="الشهر السابق">‹</button>
-    </div>
-    <div class="grid7" id="cal"></div>
-    <div id="slotWrap" class="mt-5" hidden>
-      <h3 id="sd" class="font-semibold mb-3 text-sm" style="color:var(--mut)"></h3>
-      <div class="fl"><button type="button" class="sel-btn" id="tBtn" aria-haspopup="listbox" aria-expanded="false"><span id="tTxt"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><label>🕐 توقيت الحجز</label><ul class="menu" id="tMenu" role="listbox"></ul></div>
-    </div>
-  </section>
+<main class="max-w-2xl mx-auto px-4 -mt-12 pb-16 grid gap-5">
+  <div class="card p-4 fi d1 flex items-center gap-3" id="stepper">
+    <div class="flex items-center gap-2" id="s1"><span class="stp on">1</span><span class="text-sm font-semibold">البيانات الشخصية</span></div>
+    <div class="flex-1 h-1 rounded" style="background:var(--bd)"><div id="bar" class="h-1 rounded" style="width:50%;background:var(--ac);transition:width .4s"></div></div>
+    <div class="flex items-center gap-2" id="s2"><span class="stp">2</span><span class="text-sm font-semibold">تفاصيل الحجز</span></div>
+  </div>
 
-  <section class="card p-5 fi d2" id="cardB">
-    <h2 class="font-bold mb-4 flex items-center gap-2"><span class="inline-flex w-7 h-7 rounded-full items-center justify-center text-sm" style="background:var(--ac);color:var(--acx)">2</span><span class="ic-h">📝</span>بياناتك</h2>
-    <div id="chosen" class="mb-4 rounded-xl px-4 py-3 text-sm" style="background:var(--ring);color:var(--tx)">لم تختر موعدًا بعد — اختر من التقويم.</div>
-    <form id="f" class="grid gap-4" novalidate onsubmit="return false">
-      <div class="fl"><input id="name" type="text" maxlength="40" placeholder=" " autocomplete="name"><label for="name">👤 الاسم الكامل</label></div>
-      <div class="fl"><input id="email" type="email" maxlength="80" placeholder=" " autocomplete="email" dir="ltr" style="text-align:right"><label for="email">✉️ البريد الإلكتروني</label></div>
-      <div><div class="text-sm mb-2" style="color:var(--mut)">الجنس</div><div class="grid grid-cols-2 gap-3"><button type="button" class="gbtn" data-v="ذكر">👨 ذكر</button><button type="button" class="gbtn" data-v="أنثى">👩 أنثى</button></div></div>
-      <div class="fl"><input id="place" type="text" maxlength="120" placeholder=" " autocomplete="off"><label for="place">📍 الموقع</label></div>
-      <div><div class="text-sm mb-2" style="color:var(--mut)">⏱️ مدة الحجز</div><div class="grid grid-cols-3 gap-3"><button type="button" class="sbtn" data-g="dur" data-v="30 دقيقة"><span class="ic">⚡</span>30 دقيقة</button><button type="button" class="sbtn" data-g="dur" data-v="45 دقيقة"><span class="ic">⏳</span>45 دقيقة</button><button type="button" class="sbtn" data-g="dur" data-v="ساعة"><span class="ic">🕐</span>ساعة</button></div></div>
-      <div class="fl">
-        <button type="button" class="sel-btn" id="selBtn" aria-haspopup="listbox" aria-expanded="false"><span id="selTxt"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
-        <label>🎯 سبب الحجز</label>
-        <ul class="menu" id="menu" role="listbox"></ul>
+  <form id="f" novalidate onsubmit="return false">
+    <section class="card p-5" id="p1">
+      <h2 class="font-bold mb-4 flex items-center gap-2"><span class="ic-h">👤</span>البيانات الشخصية</h2>
+      <div class="grid gap-4">
+        <div class="fl"><input id="name" type="text" maxlength="40" placeholder=" " autocomplete="name"><label for="name">👤 الاسم الكامل</label></div>
+        <div class="fl"><input id="email" type="email" maxlength="80" placeholder=" " autocomplete="email" dir="ltr" style="text-align:right"><label for="email">✉️ البريد الإلكتروني</label></div>
+        <div><div class="text-sm mb-2" style="color:var(--mut)">الجنس</div><div class="grid grid-cols-2 gap-3"><button type="button" class="gbtn" data-v="ذكر">👨 ذكر</button><button type="button" class="gbtn" data-v="أنثى">👩 أنثى</button></div></div>
+        <button type="button" class="go pulse" id="nextBtn">التالي ←</button>
       </div>
-      <div class="fl"><textarea id="note" rows="3" maxlength="300" placeholder=" "></textarea><label for="note">💬 ملاحظات إضافية (اختياري)</label></div>
-      <p class="text-sm flex gap-2 items-start" style="color:var(--mut)"><span>✉️</span><span>سيصلك تأكيد الحجز على بريدك الإلكتروني فور قبول الطلب من طرفي.</span></p>
-      <button class="go pulse" id="submit" type="submit">إرسال طلب الحجز</button>
-      <button type="button" id="cancelEdit" class="mini" hidden>إلغاء التعديل</button>
-    </form>
-  </section>
+    </section>
+
+    <div id="p2" hidden>
+      <div class="grid gap-5">
+        <section class="card p-5">
+          <h2 class="font-bold mb-3 flex items-center gap-2"><span class="ic-h">📅</span>اختر التاريخ والتوقيت</h2>
+          <div class="nav flex items-center justify-between mb-3">
+            <button type="button" id="next" aria-label="الشهر التالي">›</button><b id="mt"></b><button type="button" id="prev" aria-label="الشهر السابق">‹</button>
+          </div>
+          <div class="grid7" id="cal"></div>
+          <div id="slotWrap" class="mt-5" hidden>
+            <h3 id="sd" class="font-semibold mb-3 text-sm" style="color:var(--mut)"></h3>
+            <div class="fl"><button type="button" class="sel-btn" id="tBtn" aria-haspopup="listbox" aria-expanded="false"><span id="tTxt"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button><label>🕐 توقيت الحجز</label><ul class="menu" id="tMenu" role="listbox"></ul></div>
+          </div>
+          <div id="chosen" class="mt-4 rounded-xl px-4 py-3 text-sm" style="background:var(--ring);color:var(--tx)">لم تختر موعدًا بعد — اختر من التقويم.</div>
+        </section>
+
+        <section class="card p-5">
+          <h2 class="font-bold mb-4 flex items-center gap-2"><span class="ic-h">📝</span>تفاصيل الحجز</h2>
+          <div class="grid gap-4">
+            <div><div class="text-sm mb-2" style="color:var(--mut)">⏱️ مدة الحجز</div><div class="grid grid-cols-3 gap-3"><button type="button" class="sbtn" data-g="dur" data-v="30 دقيقة"><span class="ic">⚡</span>30 دقيقة</button><button type="button" class="sbtn" data-g="dur" data-v="45 دقيقة"><span class="ic">⏳</span>45 دقيقة</button><button type="button" class="sbtn" data-g="dur" data-v="ساعة"><span class="ic">🕐</span>ساعة</button></div></div>
+            <div class="fl"><input id="place" type="text" maxlength="120" placeholder=" " autocomplete="off"><label for="place">📍 الموقع</label></div>
+            <div class="fl">
+              <button type="button" class="sel-btn" id="selBtn" aria-haspopup="listbox" aria-expanded="false"><span id="selTxt"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>
+              <label>🎯 سبب الحجز</label>
+              <ul class="menu" id="menu" role="listbox"></ul>
+            </div>
+            <div class="fl"><textarea id="note" rows="3" maxlength="300" placeholder=" "></textarea><label for="note">💬 ملاحظات إضافية (اختياري)</label></div>
+            <p class="text-sm flex gap-2 items-start" style="color:var(--mut)"><span>✉️</span><span>سيصلك تأكيد الحجز على بريدك الإلكتروني فور قبول الطلب من طرفي.</span></p>
+            <button class="go pulse" id="submit" type="submit">إرسال طلب الحجز</button>
+            <button type="button" id="cancelEdit" class="mini" hidden>إلغاء التعديل</button>
+            <button type="button" id="backBtn" class="mini" style="padding:10px;text-align:center">→ رجوع إلى البيانات الشخصية</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </form>
 
   <section class="card p-5 fi d3 lg:col-span-2" id="mineCard" hidden>
     <h2 class="font-bold mb-3">📌 حجوزاتي</h2>
@@ -197,6 +219,22 @@ document.querySelectorAll('.sbtn').forEach(b=>b.onclick=()=>{const g=b.dataset.g
 function closeT(){$('tMenu').classList.remove('open');$('tBtn').setAttribute('aria-expanded','false')}
 $('tBtn').onclick=e=>{e.stopPropagation();closeMenu();const m=$('tMenu'),o=!m.classList.contains('open');m.classList.toggle('open',o);$('tBtn').setAttribute('aria-expanded',o);if(o)m.scrollIntoView({block:'nearest',behavior:'smooth'})};
 document.addEventListener('click',e=>{if(!$('tMenu').contains(e.target))closeT()});
+function goStep(n){
+  $('p1').hidden=n!==1;$('p2').hidden=n!==2;
+  document.querySelector('#s2 .stp').classList.toggle('on',n===2);
+  $('bar').style.width=n===2?'100%':'50%';
+  const e=$(n===2?'p2':'p1');e.classList.remove('sN','sP');void e.offsetWidth;e.classList.add(n===2?'sN':'sP');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('nextBtn').onclick=()=>{
+  const name=$('name').value.trim(),email=$('email').value.trim();
+  ['name','email'].forEach(i=>$(i).classList.remove('err'));
+  if(!name){$('name').classList.add('err');$('name').focus();return toast('اكتب اسمك من فضلك')}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('email').classList.add('err');$('email').focus();return toast('اكتب بريدًا إلكترونيًا صحيحًا')}
+  if(!gender){document.querySelectorAll('.gbtn').forEach(x=>x.classList.add('err'));return toast('اختر الجنس')}
+  goStep(2);
+};
+$('backBtn').onclick=()=>goStep(1);
 $('cancelEdit').onclick=()=>endEdit();
 /* calendar */
 $('prev').onclick=()=>{if(mo>0){mo--;render();navAnim('sP')}};
@@ -229,7 +267,7 @@ function render(){
       if(busy)li.className='dis';
       else{
         if(sel&&sel.id===id)li.setAttribute('aria-selected','true');
-        li.onclick=()=>{sel={id,date:selDate.key,hour:hr,label:selDate.label+' – '+fmtH(hr)};closeT();updChosen();render();if(innerWidth<1024)$('f').scrollIntoView({behavior:'smooth',block:'center'})};
+        li.onclick=()=>{sel={id,date:selDate.key,hour:hr,label:selDate.label+' – '+fmtH(hr)};closeT();updChosen();render()};
       }
       tm.appendChild(li);
     });
@@ -270,7 +308,7 @@ function startEdit(id,v){
   [...menu.children].forEach(c=>c.setAttribute('aria-selected',c.dataset.r===reason));
   mo=Math.min(12,Math.max(0,(dt.getFullYear()-today0.getFullYear())*12+dt.getMonth()-today0.getMonth()));
   $('submit').textContent='حفظ التعديلات';$('cancelEdit').hidden=false;
-  updChosen();render();$('f').scrollIntoView({behavior:'smooth',block:'center'});
+  updChosen();goStep(2);render();
 }
 function endEdit(){
   editing=null;sel=null;selDate=null;$('f').reset();reason='';gender='';loc='';dur='';document.querySelectorAll('.sbtn').forEach(x=>x.classList.remove('sel'));
@@ -278,18 +316,8 @@ function endEdit(){
   [...menu.children].forEach(c=>c.setAttribute('aria-selected',false));
   $('submit').textContent='إرسال طلب الحجز';$('cancelEdit').hidden=true;updChosen();render();
 }
-function syncH(){
-  const a=$('cardA'),b=$('cardB'),ta=a.scrollTop,tb=b.scrollTop;
-  [a,b].forEach(c=>{c.style.height='';c.style.overflowY=''});
-  if(innerWidth<1024)return;
-  const h=Math.max(620,Math.min(a.offsetHeight,b.offsetHeight));
-  [a,b].forEach(c=>{c.style.height=h+'px';if(c.scrollHeight>h+1)c.style.overflowY='auto'});
-  a.scrollTop=ta;b.scrollTop=tb;
-}
-addEventListener('resize',syncH);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(syncH);
 function renderOwner(){
-  renderMine();syncH();
+  renderMine();
   $('ownerCard').hidden=!owner;if(!owner)return;
   const list=$('list');list.textContent='';
   const items=Object.entries(reqs).sort((a,b)=>(a[0]>b[0])-(a[0]<b[0]));
@@ -315,6 +343,7 @@ $('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('sho
 $('mdClose').onclick=()=>$('modal').classList.remove('show');
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
+  if(!$('p1').hidden){$('nextBtn').click();return}
   const name=$('name').value.trim(),email=$('email').value.trim(),place=$('place').value.trim();
   ['name','email','place'].forEach(i=>$(i).classList.remove('err'));sb.classList.remove('err');
   if(!sel)return toast('اختر موعدًا من التقويم أولًا');
@@ -339,14 +368,14 @@ $('f').addEventListener('submit',async e=>{
         await db.collection('slots').doc(editing).delete();await db.collection('requests').doc(editing).delete();
       }
       $('mdTitle').textContent='تم حفظ التعديلات ✅';$('mdMsg').textContent='موعدك: '+sel.label;
-      $('modal').classList.add('show');endEdit();btn.disabled=false;return;
+      $('modal').classList.add('show');goStep(1);endEdit();btn.disabled=false;return;
     }
     const sref=db.collection('slots').doc(sel.id),ex=await sref.get();
     if(ex&&ex.data()){toast('عذرًا، هذا الموعد حُجز للتو. اختر موعدًا آخر');btn.disabled=false;return}
     await sref.set({status:'pending',date:sel.date,hour:sel.hour});
     await db.collection('requests').doc(sel.id).set({uid:myId,name,email,gender,place,duration:dur,reason,note:$('note').value.trim(),label:sel.label,date:sel.date,hour:sel.hour,status:'pending',created:Date.now()});
     $('mdTitle').textContent='تم إرسال طلبك بنجاح 🎉';$('mdMsg').textContent='موعدك: '+sel.label+'. سيصلك تأكيد الحجز عبر البريد '+email+' بمجرد قبوله.';
-    $('modal').classList.add('show');
+    $('modal').classList.add('show');goStep(1);
     sel=null;updChosen();$('f').reset();reason='';gender='';loc='';dur='';document.querySelectorAll('.sbtn').forEach(x=>x.classList.remove('sel'));document.querySelectorAll('.gbtn').forEach(x=>x.classList.remove('sel'));$('selTxt').textContent='';sb.classList.remove('has');render();
   }catch(err){toast('تعذّر إرسال الطلب، حاول مرة أخرى')}
   btn.disabled=false;
