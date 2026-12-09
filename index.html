@@ -65,6 +65,14 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tajawal,sys
 @media (prefers-reduced-motion:reduce){.sN,.sP,.flash,.tl li.in,.sbtn.sel{animation:none;opacity:1}}
 .card:has(.menu.open),.card:focus-within{z-index:30}
 .stp{width:28px;height:28px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;background:var(--bd);color:var(--mut);transition:all .3s}.stp.on{background:var(--ac);color:var(--acx)}
+main.owner #ownerCard{order:-1}
+@media (max-width:640px){
+  #ownerCard{padding:16px 14px}
+  #list>div{flex-direction:column;align-items:stretch;gap:12px}
+  #list>div>div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+  #list>div>div:last-child .badge{grid-column:1/-1;text-align:center;padding:6px}
+  #list .mini{padding:12px 8px;font-size:1rem;text-align:center;width:100%;box-sizing:border-box}
+}
 .badge{font-size:.72rem;padding:2px 10px;border-radius:99px;font-weight:600}
 .b-p{background:rgba(217,119,6,.15);color:#d97706}.b-a{background:rgba(18,128,92,.15);color:var(--ok)}
 .mini{font:inherit;font-size:.82rem;border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:9px;padding:4px 12px;cursor:pointer;text-decoration:none;display:inline-block}
@@ -194,6 +202,8 @@ const HOURS=[10,11,12,13,14,15,16,17,18,19,20,21,22];
 const REASONS=['استشارة عامة','حجز موعد فني','استفسار عن خدمات','اجتماع عمل','لقاء ودي','شرب قهوة','حديث عام','أخرى'];
 const $=id=>document.getElementById(id);
 const RICON={'استشارة عامة':'💡','حجز موعد فني':'🛠️','استفسار عن الخدمات':'❓','اجتماع عمل':'💼','لقاء ودي':'🤝','شرب قهوة':'☕','حديث عام':'💬','أخرى':'✨'};
+const normN=t=>String(t||'').replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+const isAuto=n=>normN(n)===normN('هدى الكيومي');
 const lab=r=>(RICON[r]||'')+' '+r;
 function navAnim(c){const e=$('cal');e.classList.remove('sN','sP');void e.offsetWidth;e.classList.add(c)}
 const pad=n=>String(n).padStart(2,'0');
@@ -280,7 +290,7 @@ function updChosen(){const c=$('chosen');c.textContent=sel?'✅ الموعد ا�
 /* owner */
 function renderMine(){
   const items=Object.entries(mine).filter(([id,v])=>myId&&v.uid===myId).sort();
-  $('mineCard').hidden=!items.length;
+  $('mineCard').hidden=owner||!items.length;
   const box=$('mine');box.textContent='';
   items.forEach(([id,v])=>{
     const r=document.createElement('div');r.className='rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between';r.style.border='1px solid var(--bd)';
@@ -318,7 +328,7 @@ function endEdit(){
 }
 function renderOwner(){
   renderMine();
-  $('ownerCard').hidden=!owner;if(!owner)return;
+  $('ownerCard').hidden=!owner;document.querySelector('main').classList.toggle('owner',owner);if(!owner)return;
   const list=$('list');list.textContent='';
   const items=Object.entries(reqs).sort((a,b)=>(a[0]>b[0])-(a[0]<b[0]));
   if(!items.length){list.textContent='لا توجد طلبات بعد.';return}
@@ -374,7 +384,9 @@ $('f').addEventListener('submit',async e=>{
     if(ex&&ex.data()){toast('عذرًا، هذا الموعد حُجز للتو. اختر موعدًا آخر');btn.disabled=false;return}
     await sref.set({status:'pending',date:sel.date,hour:sel.hour});
     await db.collection('requests').doc(sel.id).set({uid:myId,name,email,gender,place,duration:dur,reason,note:$('note').value.trim(),label:sel.label,date:sel.date,hour:sel.hour,status:'pending',created:Date.now()});
-    $('mdTitle').textContent='تم إرسال طلبك بنجاح 🎉';$('mdMsg').textContent='موعدك: '+sel.label+'. سيصلك تأكيد الحجز عبر البريد '+email+' بمجرد قبوله.';
+    const auto=isAuto(name);
+    $('mdTitle').textContent=auto?'تم قبول حجزك تلقائيًا ✅':'تم إرسال طلبك بنجاح 🎉';
+    $('mdMsg').textContent=auto?'موعدك: '+sel.label+'. بما أنكِ هدى الكيومي فإن حجزك يتم قبوله تلقائيًا ولا يحتاج لمراجعة، وسيصلك التأكيد عبر البريد '+email+'.':'موعدك: '+sel.label+'. سيصلك تأكيد الحجز عبر البريد '+email+' بمجرد قبوله.';
     $('modal').classList.add('show');goStep(1);
     sel=null;updChosen();$('f').reset();reason='';gender='';loc='';dur='';document.querySelectorAll('.sbtn').forEach(x=>x.classList.remove('sel'));document.querySelectorAll('.gbtn').forEach(x=>x.classList.remove('sel'));$('selTxt').textContent='';sb.classList.remove('has');render();
   }catch(err){toast('تعذّر إرسال الطلب، حاول مرة أخرى')}
